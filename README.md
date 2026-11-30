@@ -1,5 +1,11 @@
 # MD Viewer
 
+[![Release](https://img.shields.io/github/v/release/tgkim-project/md-viewer?label=release)](https://github.com/tgkim-project/md-viewer/releases/latest)
+[![Downloads](https://img.shields.io/github/downloads/tgkim-project/md-viewer/total?label=downloads)](https://github.com/tgkim-project/md-viewer/releases)
+![.NET](https://img.shields.io/badge/.NET-9.0-512BD4?logo=dotnet&logoColor=white)
+![Platform](https://img.shields.io/badge/platform-Windows%20x64-0078D6)
+[![Last commit](https://img.shields.io/github/last-commit/tgkim-project/md-viewer)](https://github.com/tgkim-project/md-viewer/commits/main)
+
 Windows 용 Markdown(`.md`) 파일 뷰어입니다. WPF + WebView2 로 만들었고, [Markdig](https://github.com/xoofx/markdig) 로 렌더링합니다.
 
 ## 기능
