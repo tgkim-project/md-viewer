@@ -11,9 +11,8 @@
 [한국어](README.md) | **English**
 
 A Windows desktop viewer that renders Markdown (`.md`) files in GitHub style (WPF / .NET 9, WebView2).
-The user interface is currently in Korean only.
 
-![MD Viewer screenshot](docs/images/screenshot-ko.png)
+![MD Viewer screenshot](docs/images/screenshot-en.png)
 
 ## Download
 
@@ -39,12 +38,13 @@ The app uses the [Microsoft Edge WebView2 Runtime](https://developer.microsoft.c
 - **Files**: open, recent files, drag and drop, or pass a path on the command line (`MdViewer.exe file.md`). UTF-8 / UTF-16 / CP949 (EUC-KR) are detected automatically
 - **View**: find, zoom, print and save as PDF
 - **Themes**: system / light / dark
+- **Language**: 한국어 / English (switches instantly, no restart)
 - **"Open with" registration**: register for `.md` files from the Tools menu (no admin rights needed)
 - **Safe by default**: scripts inside documents never run (Content-Security-Policy)
 
 ## Settings
 
-The View menu toggles the table of contents and switches theme and zoom. Changes apply immediately and are saved, together with the window size and recent files, to `%APPDATA%\MdViewer\settings.json`.
+The View menu toggles the table of contents and switches theme, language and zoom. Changes apply immediately and are saved, together with the window size and recent files, to `%APPDATA%\MdViewer\settings.json`.
 
 ## Keyboard shortcuts
 
@@ -64,8 +64,8 @@ The View menu toggles the table of contents and switches theme and zoom. Changes
 Building requires the [.NET 9 SDK](https://dotnet.microsoft.com/download). See [DESIGN.md](DESIGN.md) (Korean) for the design.
 
 ```powershell
-dotnet run --project src/MdViewer -- samples/sample.md   # run
-dotnet test                                              # test
+dotnet run --project src/MdViewer -- samples/sample.en.md   # run
+dotnet test                                                 # test
 ```
 
 ### Release (update the exe)
@@ -82,6 +82,7 @@ Omit `-Version` to keep the current version, and `-GitHubRelease` to leave Relea
 - Releases also keep **only the latest one**; earlier releases and tags are deleted.
 - GitHub Releases need the [GitHub CLI](https://cli.github.com/) (`gh`); run `gh auth login` once.
 - The app icon can be regenerated with `tools/make-icon.ps1`.
+- UI text lives in `src/MdViewer/Localization/Strings.cs` in both Korean and English. Add new text to both with the same key (a test checks this).
 
 ## License
 

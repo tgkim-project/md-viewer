@@ -1,5 +1,6 @@
 using System.IO;
 using System.Text.Json;
+using MdViewer.Localization;
 
 namespace MdViewer;
 
@@ -16,6 +17,7 @@ public sealed class AppSettings
     private static string FilePath => Path.Combine(Folder, "settings.json");
 
     public AppTheme Theme { get; set; } = AppTheme.System;
+    public AppLanguage Language { get; set; } = AppLanguage.System;
     public bool TocVisible { get; set; } = true;
     public double Zoom { get; set; } = 1.0;
     public double WindowWidth { get; set; } = 1100;

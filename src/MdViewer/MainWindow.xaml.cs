@@ -8,6 +8,7 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Threading;
+using MdViewer.Localization;
 using Microsoft.Web.WebView2.Core;
 using Microsoft.Win32;
 
@@ -34,6 +35,7 @@ public partial class MainWindow : Window
 
     public MainWindow(string? initialFile)
     {
+        Loc.Instance.SetLanguage(_settings.Language);
         InitializeComponent();
 
         _pendingFile = initialFile;
@@ -46,7 +48,10 @@ public partial class MainWindow : Window
 
         TocMenuItem.IsChecked = _settings.TocVisible;
         UpdateThemeMenu();
+        UpdateLanguageMenu();
         RefreshRecentMenu();
+        StatusPath.Text = Loc.T("Status_Empty");
+        Loc.Instance.LanguageChanged += (_, _) => OnLanguageChanged();
 
         Drop += Window_Drop;
         DragOver += Window_DragOver;
@@ -70,16 +75,14 @@ public partial class MainWindow : Window
         }
         catch (WebView2RuntimeNotFoundException)
         {
-            LoadingText.Text = "Microsoft Edge WebView2 런타임이 필요합니다.";
-            if (MessageBox.Show(this,
-                    "이 프로그램을 실행하려면 Microsoft Edge WebView2 런타임이 필요합니다.\n다운로드 페이지를 여시겠습니까?",
-                    "MD Viewer", MessageBoxButton.YesNo, MessageBoxImage.Warning) == MessageBoxResult.Yes)
+            LoadingText.Text = Loc.T("WebView2_Missing_Short");
+            if (MessageBox.Show(this, Loc.T("WebView2_Missing"), "MD Viewer", MessageBoxButton.YesNo, MessageBoxImage.Warning) == MessageBoxResult.Yes)
                 OpenExternal("https://developer.microsoft.com/microsoft-edge/webview2/");
             return;
         }
         catch (Exception ex)
         {
-            LoadingText.Text = "WebView2 초기화 실패: " + ex.Message;
+            LoadingText.Text = Loc.F("WebView2_InitFailed", ex.Message);
             return;
         }
 
@@ -182,6 +185,7 @@ public partial class MainWindow : Window
             case "ready":
                 _pageReady = true;
                 LoadingText.Visibility = Visibility.Collapsed;
+                PostLanguage();
                 PostToc();
                 if (_pendingFile != null)
                 {
@@ -235,6 +239,20 @@ public partial class MainWindow : Window
 
     private void PostToc() => Post(new { type = "toc", visible = _settings.TocVisible });
 
+    /// <summary>웹 페이지에서 쓰는 문구(목차 제목, 복사 버튼 등)를 현재 언어로 보낸다.</summary>
+    private void PostLanguage() => Post(new
+    {
+        type = "lang",
+        lang = Loc.Instance.IsKorean ? "ko" : "en",
+        strings = new
+        {
+            toc = Loc.T("Web_Toc"),
+            noHeadings = Loc.T("Web_NoHeadings"),
+            copy = Loc.T("Web_Copy"),
+            copied = Loc.T("Web_Copied"),
+        },
+    });
+
     // ===================================================================
     // 파일 열기 / 렌더링
     // ===================================================================
@@ -252,7 +270,7 @@ public partial class MainWindow : Window
 
         if (!File.Exists(path))
         {
-            MessageBox.Show(this, $"파일을 찾을 수 없습니다.\n{path}", "MD Viewer", MessageBoxButton.OK, MessageBoxImage.Warning);
+            MessageBox.Show(this, Loc.F("Err_FileNotFound", path), "MD Viewer", MessageBoxButton.OK, MessageBoxImage.Warning);
             _settings.RecentFiles.RemoveAll(p => string.Equals(p, path, StringComparison.OrdinalIgnoreCase));
             RefreshRecentMenu();
             return;
@@ -291,17 +309,23 @@ public partial class MainWindow : Window
         }
         catch (Exception ex)
         {
-            html = $"<div class=\"error-box\"><h2>파일을 읽을 수 없습니다</h2><p>{Escape(path)}</p><pre>{Escape(ex.Message)}</pre></div>";
+            html = $"<div class=\"error-box\"><h2>{Escape(Loc.T("Err_ReadFile"))}</h2><p>{Escape(path)}</p><pre>{Escape(ex.Message)}</pre></div>";
         }
 
         Post(new { type = "render", html, baseHref = BaseHrefFor(path), anchor, keepScroll });
 
         Title = $"{Path.GetFileName(path)} - MD Viewer";
         StatusPath.Text = path;
+        UpdateStatusInfo();
+    }
+
+    private void UpdateStatusInfo()
+    {
+        if (_currentFile == null) return;
         try
         {
-            var info = new FileInfo(path);
-            StatusInfo.Text = $"{FormatSize(info.Length)}  ·  수정 {info.LastWriteTime:yyyy-MM-dd HH:mm:ss}";
+            var info = new FileInfo(_currentFile);
+            StatusInfo.Text = Loc.F("Status_Info", FormatSize(info.Length), info.LastWriteTime.ToString("yyyy-MM-dd HH:mm:ss"));
         }
         catch
         {
@@ -311,19 +335,20 @@ public partial class MainWindow : Window
 
     private void ShowWelcome()
     {
-        const string html = """
+        static string L(string key) => Escape(Loc.T(key));
+        string html = $"""
             <div class="welcome">
               <h1>MD Viewer</h1>
-              <p>Markdown 파일을 열어 보세요.</p>
-              <div class="drop">여기에 .md 파일을 끌어다 놓거나 <b>Ctrl+O</b> 를 누르세요.</div>
+              <p>{L("Welcome_Lead")}</p>
+              <div class="drop">{Loc.T("Welcome_Drop")}</div>
               <table>
-                <tr><td><kbd>Ctrl</kbd>+<kbd>O</kbd></td><td>파일 열기</td></tr>
-                <tr><td><kbd>F5</kbd></td><td>새로 고침 (파일이 바뀌면 자동으로 새로 고침)</td></tr>
-                <tr><td><kbd>Ctrl</kbd>+<kbd>B</kbd></td><td>목차 표시/숨기기</td></tr>
-                <tr><td><kbd>Ctrl</kbd>+<kbd>F</kbd></td><td>찾기</td></tr>
-                <tr><td><kbd>Ctrl</kbd>+<kbd>P</kbd></td><td>인쇄 / PDF로 저장</td></tr>
-                <tr><td><kbd>Alt</kbd>+<kbd>←</kbd> / <kbd>→</kbd></td><td>이전/다음 문서</td></tr>
-                <tr><td><kbd>Ctrl</kbd>+휠</td><td>확대/축소</td></tr>
+                <tr><td><kbd>Ctrl</kbd>+<kbd>O</kbd></td><td>{L("Welcome_Open")}</td></tr>
+                <tr><td><kbd>F5</kbd></td><td>{L("Welcome_Reload")}</td></tr>
+                <tr><td><kbd>Ctrl</kbd>+<kbd>B</kbd></td><td>{L("Welcome_Toc")}</td></tr>
+                <tr><td><kbd>Ctrl</kbd>+<kbd>F</kbd></td><td>{L("Welcome_Find")}</td></tr>
+                <tr><td><kbd>Ctrl</kbd>+<kbd>P</kbd></td><td>{L("Welcome_Print")}</td></tr>
+                <tr><td><kbd>Alt</kbd>+<kbd>←</kbd> / <kbd>→</kbd></td><td>{L("Welcome_History")}</td></tr>
+                <tr><td><kbd>Ctrl</kbd>+{L("Welcome_Wheel")}</td><td>{L("Welcome_Zoom")}</td></tr>
               </table>
             </div>
             """;
@@ -394,13 +419,13 @@ public partial class MainWindow : Window
             }
             else if (File.Exists(local))
             {
-                if (MessageBox.Show(this, $"다음 파일을 기본 프로그램으로 여시겠습니까?\n\n{local}", "MD Viewer",
+                if (MessageBox.Show(this, Loc.F("Link_OpenFile", local), "MD Viewer",
                         MessageBoxButton.YesNo, MessageBoxImage.Question) == MessageBoxResult.Yes)
                     OpenExternal(local);
             }
             else
             {
-                MessageBox.Show(this, $"링크 대상을 찾을 수 없습니다.\n{local}", "MD Viewer", MessageBoxButton.OK, MessageBoxImage.Information);
+                MessageBox.Show(this, Loc.F("Link_NotFound", local), "MD Viewer", MessageBoxButton.OK, MessageBoxImage.Information);
             }
             return;
         }
@@ -409,7 +434,7 @@ public partial class MainWindow : Window
         {
             OpenExternal(uri.AbsoluteUri);
         }
-        else if (MessageBox.Show(this, $"외부 프로그램으로 다음 링크를 여시겠습니까?\n\n{uri.AbsoluteUri}", "MD Viewer",
+        else if (MessageBox.Show(this, Loc.F("Link_OpenExternal", uri.AbsoluteUri), "MD Viewer",
                      MessageBoxButton.YesNo, MessageBoxImage.Question) == MessageBoxResult.Yes)
         {
             OpenExternal(uri.AbsoluteUri);
@@ -427,7 +452,7 @@ public partial class MainWindow : Window
         }
         catch (Exception ex)
         {
-            MessageBox.Show(this, $"열 수 없습니다: {target}\n{ex.Message}", "MD Viewer", MessageBoxButton.OK, MessageBoxImage.Warning);
+            MessageBox.Show(this, Loc.F("Err_CannotOpen", target, ex.Message), "MD Viewer", MessageBoxButton.OK, MessageBoxImage.Warning);
         }
     }
 
@@ -476,8 +501,8 @@ public partial class MainWindow : Window
     {
         var dlg = new OpenFileDialog
         {
-            Title = "Markdown 파일 열기",
-            Filter = "Markdown 파일 (*.md;*.markdown;*.mdown;*.mkd)|*.md;*.markdown;*.mdown;*.mkd;*.mkdn;*.mdwn|텍스트 파일 (*.txt)|*.txt|모든 파일 (*.*)|*.*",
+            Title = Loc.T("Dlg_OpenTitle"),
+            Filter = Loc.T("Dlg_Filter"),
         };
         if (_currentFile != null) dlg.InitialDirectory = Path.GetDirectoryName(_currentFile);
         if (dlg.ShowDialog(this) == true) OpenFile(dlg.FileName);
@@ -547,7 +572,7 @@ public partial class MainWindow : Window
         RecentMenu.Items.Clear();
         if (_settings.RecentFiles.Count == 0)
         {
-            RecentMenu.Items.Add(new MenuItem { Header = "(없음)", IsEnabled = false });
+            RecentMenu.Items.Add(new MenuItem { Header = Loc.T("Menu_RecentNone"), IsEnabled = false });
             return;
         }
 
@@ -561,7 +586,7 @@ public partial class MainWindow : Window
             i++;
         }
         RecentMenu.Items.Add(new Separator());
-        var clear = new MenuItem { Header = "목록 지우기(_C)" };
+        var clear = new MenuItem { Header = Loc.T("Menu_RecentClear") };
         clear.Click += (_, _) => { _settings.RecentFiles.Clear(); _settings.Save(); RefreshRecentMenu(); };
         RecentMenu.Items.Add(clear);
     }
@@ -582,6 +607,42 @@ public partial class MainWindow : Window
         ThemeSystem.IsChecked = _settings.Theme == AppTheme.System;
         ThemeLight.IsChecked = _settings.Theme == AppTheme.Light;
         ThemeDark.IsChecked = _settings.Theme == AppTheme.Dark;
+    }
+
+    private void Language_Click(object sender, RoutedEventArgs e)
+    {
+        if (sender is MenuItem { Tag: string tag } && Enum.TryParse(tag, out AppLanguage lang))
+        {
+            _settings.Language = lang;
+            _settings.Save();
+            Loc.Instance.SetLanguage(lang);
+        }
+        UpdateLanguageMenu();
+    }
+
+    private void UpdateLanguageMenu()
+    {
+        LangSystem.IsChecked = _settings.Language == AppLanguage.System;
+        LangKorean.IsChecked = _settings.Language == AppLanguage.Korean;
+        LangEnglish.IsChecked = _settings.Language == AppLanguage.English;
+    }
+
+    /// <summary>XAML 바인딩이 아닌 곳(코드로 만든 메뉴, 상태 표시줄, 웹 페이지)의 문구를 다시 만든다.</summary>
+    private void OnLanguageChanged()
+    {
+        RefreshRecentMenu();
+        if (_currentFile == null)
+        {
+            StatusPath.Text = Loc.T("Status_Empty");
+            StatusInfo.Text = "";
+        }
+        else
+        {
+            UpdateStatusInfo();
+        }
+
+        PostLanguage();
+        if (_pageReady && _currentFile == null) ShowWelcome();
     }
 
     private void ApplyTheme()
@@ -622,7 +683,7 @@ public partial class MainWindow : Window
         }
         catch
         {
-            StatusInfo.Text = "본문을 클릭한 뒤 Ctrl+F 를 눌러 찾기 막대를 여세요.";
+            StatusInfo.Text = Loc.T("Status_FindHint");
         }
     }
 
@@ -631,15 +692,11 @@ public partial class MainWindow : Window
         try
         {
             FileAssociation.Register();
-            MessageBox.Show(this,
-                "현재 사용자 계정에 .md / .markdown 파일의 '연결 프로그램'으로 MD Viewer 를 등록했습니다.\n\n" +
-                "기본 앱으로 지정하려면 .md 파일을 마우스 오른쪽 단추로 클릭 → 연결 프로그램 → 다른 앱 선택 → " +
-                "MD Viewer 선택 후 '항상'을 누르세요.",
-                "MD Viewer", MessageBoxButton.OK, MessageBoxImage.Information);
+            MessageBox.Show(this, Loc.T("Assoc_Done"), "MD Viewer", MessageBoxButton.OK, MessageBoxImage.Information);
         }
         catch (Exception ex)
         {
-            MessageBox.Show(this, "등록 실패: " + ex.Message, "MD Viewer", MessageBoxButton.OK, MessageBoxImage.Error);
+            MessageBox.Show(this, Loc.F("Assoc_Failed", ex.Message), "MD Viewer", MessageBoxButton.OK, MessageBoxImage.Error);
         }
     }
 
@@ -648,11 +705,11 @@ public partial class MainWindow : Window
         try
         {
             FileAssociation.Unregister();
-            MessageBox.Show(this, "연결 프로그램 등록을 해제했습니다.", "MD Viewer", MessageBoxButton.OK, MessageBoxImage.Information);
+            MessageBox.Show(this, Loc.T("Unassoc_Done"), "MD Viewer", MessageBoxButton.OK, MessageBoxImage.Information);
         }
         catch (Exception ex)
         {
-            MessageBox.Show(this, "해제 실패: " + ex.Message, "MD Viewer", MessageBoxButton.OK, MessageBoxImage.Error);
+            MessageBox.Show(this, Loc.F("Unassoc_Failed", ex.Message), "MD Viewer", MessageBoxButton.OK, MessageBoxImage.Error);
         }
     }
 
@@ -661,10 +718,8 @@ public partial class MainWindow : Window
         string version = Assembly.GetExecutingAssembly().GetName().Version?.ToString(3) ?? "1.0.0";
         string runtime = _webReady ? Web.CoreWebView2.Environment.BrowserVersionString : "-";
         MessageBox.Show(this,
-            $"MD Viewer {version}\n\nWindows 용 Markdown 뷰어\n\n" +
-            $"렌더링: Markdig\n코드 강조: highlight.js\nWebView2 런타임: {runtime}\n\n" +
-            "https://github.com/tgkim-project/md-viewer",
-            "MD Viewer 정보", MessageBoxButton.OK, MessageBoxImage.Information);
+            Loc.F("About_Text", version, runtime) + "\n\nhttps://github.com/tgkim-project/md-viewer",
+            Loc.T("About_Title"), MessageBoxButton.OK, MessageBoxImage.Information);
     }
 
     // ===================================================================

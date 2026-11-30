@@ -11,7 +11,7 @@ Markdown 파일을 열면 GitHub 와 비슷한 모양으로 보여 주고, 편�
 | 필수 | `.md` 열기 → GitHub 스타일 렌더링 (표, 작업 목록, 각주, 알림 블록, 코드 강조) |
 | 필수 | 상대 경로 이미지, 문서 간 링크, 한글 제목 앵커 |
 | 필수 | 파일 변경 감지 후 자동 새로 고침 (스크롤 위치 유지) |
-| 권장 | 목차, 테마, 찾기, 인쇄/PDF, 최근 파일, 연결 프로그램 등록 |
+| 권장 | 목차, 테마, 한국어/영어 UI, 찾기, 인쇄/PDF, 최근 파일, 연결 프로그램 등록 |
 | 비목표 | Markdown 편집기, 원격 저장소 탐색, 플러그인 |
 
 ---
@@ -40,6 +40,7 @@ src/MdViewer/
   AppSettings.cs         %APPDATA%\MdViewer\settings.json
   FileAssociation.cs     HKCU '연결 프로그램' 등록/해제
   MimeTypes.cs           로컬 파일 응답용 MIME 형식
+  Localization/          Loc(현재 언어, XAML {l:Tr 키} 바인딩), Strings(한국어·영어 문구 표)
   Assets/                index.html, app.css, app.js, highlight.js, 아이콘
 tests/MdViewer.Tests/    xUnit 테스트
 tools/make-icon.ps1      아이콘 생성
@@ -97,7 +98,17 @@ release.ps1              exe 생성·커밋·GitHub Release
 
 ---
 
-## 8. 자동 새로 고침
+## 8. 화면 언어
+
+- 문구는 `Strings.En` / `Strings.Ko` 표에 같은 키로 둔다. 테스트가 키와 `{0}` 자리표시자가 양쪽에서 같은지 확인한다.
+- XAML 은 `{l:Tr 키}` 로 `Loc.Instance[키]` 에 바인딩하므로 언어를 바꾸면 메뉴가 바로 다시 그려진다.
+  코드로 만든 문구(최근 파일 메뉴, 상태 표시줄, 시작 화면)는 `LanguageChanged` 에서 다시 만든다.
+- 웹 페이지 문구(목차 제목, 복사 버튼)는 `{type:'lang'}` 메시지로 보낸다. 문서 본문의 `lang` 은 UI 언어와 무관하게 그대로 둔다.
+- 설정값 `System` 은 Windows 표시 언어가 한국어면 한국어, 아니면 영어.
+
+---
+
+## 9. 자동 새로 고침
 
 - `FileSystemWatcher` 로 문서 파일 하나를 감시한다 (`Changed`, `Created`, 이름 바꾸기로 저장하는 편집기를 위한 `Renamed`).
 - 저장 중 여러 이벤트가 오므로 250ms 디바운스 후 다시 읽는다. 파일은 `FileShare.ReadWrite | Delete` 로 열어 편집기와 충돌하지 않게 한다.

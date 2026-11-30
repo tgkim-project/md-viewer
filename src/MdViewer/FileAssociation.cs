@@ -1,4 +1,5 @@
 using System.Runtime.InteropServices;
+using MdViewer.Localization;
 using Microsoft.Win32;
 
 namespace MdViewer;
@@ -14,11 +15,11 @@ public static class FileAssociation
 
     public static void Register()
     {
-        string exe = Environment.ProcessPath ?? throw new InvalidOperationException("실행 파일 경로를 알 수 없습니다.");
+        string exe = Environment.ProcessPath ?? throw new InvalidOperationException("Cannot determine the executable path.");
 
         using (var prog = Registry.CurrentUser.CreateSubKey($@"Software\Classes\{ProgId}"))
         {
-            prog.SetValue("", "Markdown 문서");
+            prog.SetValue("", Loc.T("Assoc_TypeName"));
             using (var icon = prog.CreateSubKey("DefaultIcon")) icon.SetValue("", $"\"{exe}\",0");
             using (var cmd = prog.CreateSubKey(@"shell\open\command")) cmd.SetValue("", $"\"{exe}\" \"%1\"");
         }

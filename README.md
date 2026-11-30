@@ -38,12 +38,13 @@ Markdown(`.md`) 문서를 GitHub 스타일로 보여 주는 Windows 데스크톱
 - **파일**: 열기, 최근 파일, 창에 끌어다 놓기, `MdViewer.exe 파일.md` 처럼 실행 인자로 열기. UTF-8 / UTF-16 / CP949(EUC-KR) 자동 감지
 - **보기**: 찾기, 확대/축소, 인쇄 및 PDF로 저장
 - **테마**: 시스템 / 밝게 / 어둡게
+- **언어**: 한국어 / English (재시작 없이 바로 바뀜)
 - **연결 프로그램 등록**: [도구] 메뉴에서 `.md` 파일의 '연결 프로그램'에 등록 (관리자 권한 불필요)
 - **안전**: 문서 안의 스크립트는 실행하지 않음 (Content-Security-Policy 적용)
 
 ## 설정
 
-[보기] 메뉴에서 목차 표시, 테마, 확대 비율을 바꿀 수 있습니다. 바꾸는 즉시 적용되고, 창 크기·최근 파일과 함께 `%APPDATA%\MdViewer\settings.json` 에 저장되어 다음 실행 때 복원됩니다.
+[보기] 메뉴에서 목차 표시, 테마, 언어, 확대 비율을 바꿀 수 있습니다. 바꾸는 즉시 적용되고, 창 크기·최근 파일과 함께 `%APPDATA%\MdViewer\settings.json` 에 저장되어 다음 실행 때 복원됩니다.
 
 ## 단축키
 
@@ -81,6 +82,7 @@ dotnet test                                              # 테스트
 - Releases도 **이전 릴리스와 태그를 지우고** 최신 하나만 남깁니다.
 - GitHub Release에는 [GitHub CLI](https://cli.github.com/)(`gh`)가 필요하며, 처음 한 번 `gh auth login` 으로 로그인합니다.
 - 앱 아이콘은 `tools/make-icon.ps1` 로 다시 만들 수 있습니다.
+- 화면 문구는 `src/MdViewer/Localization/Strings.cs` 에 한국어·영어로 함께 있습니다. 새 문구는 양쪽에 같은 키로 넣으세요 (테스트가 확인).
 
 ## 라이선스
 

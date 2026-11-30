@@ -5,6 +5,11 @@
   const content = document.getElementById('content');
   const tocList = document.getElementById('toc-list');
   const baseEl = document.querySelector('base');
+  const tocNav = document.getElementById('toc');
+  const tocTitle = tocNav.querySelector('.toc-title');
+
+  // 화면 문구. 호스트가 'lang' 메시지로 현재 언어 문구를 보낸다.
+  let S = { toc: 'Contents', noHeadings: 'No headings', copy: 'Copy', copied: 'Copied' };
 
   function post(msg) {
     if (host) host.postMessage(msg);
@@ -47,18 +52,18 @@
       const btn = document.createElement('button');
       btn.className = 'copy-btn';
       btn.type = 'button';
-      btn.textContent = '복사';
+      btn.textContent = S.copy;
       btn.addEventListener('click', function (e) {
         e.stopPropagation();
         const code = pre.querySelector('code');
         const text = (code || pre).innerText;
-        navigator.clipboard.writeText(text).then(function () {
-          btn.textContent = '복사됨';
-          setTimeout(function () { btn.textContent = '복사'; }, 1200);
-        }, function () {
+        function done() {
+          btn.textContent = S.copied;
+          setTimeout(function () { btn.textContent = S.copy; }, 1200);
+        }
+        navigator.clipboard.writeText(text).then(done, function () {
           post({ type: 'copy', text: text });
-          btn.textContent = '복사됨';
-          setTimeout(function () { btn.textContent = '복사'; }, 1200);
+          done();
         });
       });
       pre.appendChild(btn);
@@ -74,7 +79,7 @@
     if (headings.length === 0) {
       const li = document.createElement('li');
       li.className = 'empty';
-      li.textContent = '제목이 없습니다';
+      li.textContent = S.noHeadings;
       tocList.appendChild(li);
       return;
     }
@@ -118,6 +123,17 @@
     updateActiveToc();
   }
 
+  // ---------- 언어 ----------
+  function setLanguage(msg) {
+    S = Object.assign({}, S, msg.strings || {});
+    tocNav.lang = msg.lang || 'en'; // 본문(문서) 언어는 그대로 두고 UI 부분만 바꾼다
+    tocTitle.textContent = S.toc;
+    tocNav.setAttribute('aria-label', S.toc);
+    content.querySelectorAll('.copy-btn').forEach(function (b) { b.textContent = S.copy; });
+    const empty = tocList.querySelector('li.empty');
+    if (empty) empty.textContent = S.noHeadings;
+  }
+
   // ---------- 링크 ----------
   function scrollToAnchor(id) {
     let decoded = id;
@@ -151,6 +167,7 @@
       switch (msg.type) {
         case 'render': render(msg); break;
         case 'toc': setToc(msg.visible); break;
+        case 'lang': setLanguage(msg); break;
       }
     });
   }
