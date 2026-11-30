@@ -21,6 +21,10 @@
   </ItemGroup>
 
   <ItemGroup>
+    <InternalsVisibleTo Include="MdViewer.Tests" />
+  </ItemGroup>
+
+  <ItemGroup>
     <EmbeddedResource Include="Assets\index.html" LogicalName="web/index.html" />
     <EmbeddedResource Include="Assets\app.css" LogicalName="web/app.css" />
     <EmbeddedResource Include="Assets\app.js" LogicalName="web/app.js" />
