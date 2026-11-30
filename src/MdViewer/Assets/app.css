@@ -1,0 +1,292 @@
+:root {
+  color-scheme: light dark;
+  --fg: #1f2328;
+  --fg-muted: #59636e;
+  --bg: #ffffff;
+  --bg-subtle: #f6f8fa;
+  --border: #d1d9e0;
+  --border-muted: #d1d9e0b3;
+  --link: #0969da;
+  --code-bg: #818b981f;
+  --mark: #fff8c5;
+  --toc-active: #0969da;
+  --note: #0969da;
+  --tip: #1a7f37;
+  --important: #8250df;
+  --warning: #9a6700;
+  --caution: #d1242f;
+  --toc-width: 260px;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --fg: #f0f6fc;
+    --fg-muted: #9198a1;
+    --bg: #0d1117;
+    --bg-subtle: #151b23;
+    --border: #3d444d;
+    --border-muted: #3d444db3;
+    --link: #4493f8;
+    --code-bg: #656c7633;
+    --mark: #bb800926;
+    --toc-active: #4493f8;
+    --note: #4493f8;
+    --tip: #3fb950;
+    --important: #ab7df8;
+    --warning: #d29922;
+    --caution: #f85149;
+  }
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  padding: 0;
+  background: var(--bg);
+  color: var(--fg);
+}
+
+body {
+  font-family: "Segoe UI", "Malgun Gothic", -apple-system, sans-serif;
+  font-size: 16px;
+  line-height: 1.6;
+  word-wrap: break-word;
+}
+
+/* ---------- 목차 ---------- */
+#toc {
+  position: fixed;
+  top: 0;
+  left: 0;
+  bottom: 0;
+  width: var(--toc-width);
+  overflow-y: auto;
+  padding: 20px 12px 20px 16px;
+  border-right: 1px solid var(--border);
+  background: var(--bg-subtle);
+  font-size: 13px;
+  display: none;
+}
+body.toc-visible #toc { display: block; }
+body.toc-visible #content { margin-left: calc(var(--toc-width) + max(0px, (100vw - var(--toc-width) - 980px) / 2)); }
+
+.toc-title {
+  font-weight: 600;
+  color: var(--fg-muted);
+  text-transform: uppercase;
+  letter-spacing: .04em;
+  font-size: 12px;
+  margin-bottom: 8px;
+}
+#toc ul { list-style: none; margin: 0; padding: 0; }
+#toc li a {
+  display: block;
+  padding: 3px 8px;
+  border-radius: 6px;
+  color: var(--fg);
+  text-decoration: none;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+#toc li a:hover { background: var(--code-bg); }
+#toc li a.active { color: var(--toc-active); font-weight: 600; }
+#toc li.l2 a { padding-left: 20px; }
+#toc li.l3 a { padding-left: 32px; }
+#toc li.l4 a { padding-left: 44px; color: var(--fg-muted); }
+#toc .empty { color: var(--fg-muted); padding: 3px 8px; }
+
+/* ---------- 본문 ---------- */
+.markdown-body {
+  max-width: 980px;
+  margin: 0 auto;
+  padding: 32px 48px 80px;
+}
+
+.markdown-body > :first-child { margin-top: 0 !important; }
+
+.markdown-body h1, .markdown-body h2, .markdown-body h3,
+.markdown-body h4, .markdown-body h5, .markdown-body h6 {
+  margin-top: 24px;
+  margin-bottom: 16px;
+  font-weight: 600;
+  line-height: 1.25;
+  scroll-margin-top: 16px;
+}
+.markdown-body h1 { font-size: 2em; padding-bottom: .3em; border-bottom: 1px solid var(--border-muted); }
+.markdown-body h2 { font-size: 1.5em; padding-bottom: .3em; border-bottom: 1px solid var(--border-muted); }
+.markdown-body h3 { font-size: 1.25em; }
+.markdown-body h4 { font-size: 1em; }
+.markdown-body h5 { font-size: .875em; }
+.markdown-body h6 { font-size: .85em; color: var(--fg-muted); }
+
+.markdown-body p, .markdown-body blockquote, .markdown-body ul, .markdown-body ol,
+.markdown-body dl, .markdown-body table, .markdown-body pre, .markdown-body details {
+  margin-top: 0;
+  margin-bottom: 16px;
+}
+
+.markdown-body a { color: var(--link); text-decoration: none; }
+.markdown-body a:hover { text-decoration: underline; }
+
+.markdown-body ul, .markdown-body ol { padding-left: 2em; }
+.markdown-body li + li { margin-top: .25em; }
+.markdown-body li > p { margin-top: 16px; }
+.markdown-body ul ul, .markdown-body ul ol, .markdown-body ol ol, .markdown-body ol ul { margin-bottom: 0; }
+
+.markdown-body .task-list-item { list-style-type: none; }
+.markdown-body .task-list-item input { margin: 0 .3em .25em -1.4em; vertical-align: middle; }
+.markdown-body ul.contains-task-list { padding-left: 2em; }
+
+.markdown-body blockquote {
+  margin-left: 0;
+  margin-right: 0;
+  padding: 0 1em;
+  color: var(--fg-muted);
+  border-left: .25em solid var(--border);
+}
+
+.markdown-body hr {
+  height: .25em;
+  padding: 0;
+  margin: 24px 0;
+  background-color: var(--border);
+  border: 0;
+}
+
+.markdown-body img { max-width: 100%; box-sizing: content-box; }
+
+.markdown-body code, .markdown-body kbd, .markdown-body pre {
+  font-family: "Cascadia Code", "Cascadia Mono", Consolas, "D2Coding", "Malgun Gothic", monospace;
+}
+.markdown-body code {
+  padding: .2em .4em;
+  margin: 0;
+  font-size: 85%;
+  white-space: break-spaces;
+  background-color: var(--code-bg);
+  border-radius: 6px;
+}
+.markdown-body pre {
+  padding: 16px;
+  overflow: auto;
+  font-size: 85%;
+  line-height: 1.45;
+  background-color: var(--bg-subtle);
+  border-radius: 6px;
+  position: relative;
+}
+.markdown-body pre code {
+  padding: 0;
+  background: transparent;
+  font-size: 100%;
+  white-space: pre;
+  border-radius: 0;
+}
+.markdown-body pre code.hljs { background: transparent; padding: 0; }
+
+.markdown-body .copy-btn {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  padding: 2px 8px;
+  font-size: 12px;
+  font-family: inherit;
+  color: var(--fg-muted);
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  cursor: pointer;
+  opacity: 0;
+  transition: opacity .15s;
+}
+.markdown-body pre:hover .copy-btn { opacity: 1; }
+
+.markdown-body kbd {
+  display: inline-block;
+  padding: 3px 5px;
+  font-size: 11px;
+  line-height: 10px;
+  vertical-align: middle;
+  background-color: var(--bg-subtle);
+  border: 1px solid var(--border);
+  border-bottom-width: 2px;
+  border-radius: 6px;
+}
+
+.markdown-body mark { background-color: var(--mark); color: inherit; }
+
+.markdown-body table {
+  border-spacing: 0;
+  border-collapse: collapse;
+  display: block;
+  width: max-content;
+  max-width: 100%;
+  overflow: auto;
+}
+.markdown-body table th { font-weight: 600; }
+.markdown-body table th, .markdown-body table td {
+  padding: 6px 13px;
+  border: 1px solid var(--border);
+}
+.markdown-body table tr { background-color: var(--bg); border-top: 1px solid var(--border-muted); }
+.markdown-body table tr:nth-child(2n) { background-color: var(--bg-subtle); }
+
+.markdown-body dl dt { font-weight: 600; margin-top: 16px; }
+.markdown-body dl dd { margin-left: 0; padding: 0 16px; margin-bottom: 16px; }
+
+.markdown-body .footnotes { font-size: 12px; color: var(--fg-muted); border-top: 1px solid var(--border); margin-top: 32px; }
+.markdown-body .footnotes hr { display: none; }
+
+/* GitHub 스타일 알림 블록 ([!NOTE] 등) */
+.markdown-body .markdown-alert {
+  padding: 8px 16px;
+  margin-bottom: 16px;
+  color: inherit;
+  border-left: .25em solid var(--border);
+}
+.markdown-body .markdown-alert > :last-child { margin-bottom: 0; }
+.markdown-body .markdown-alert-title { font-weight: 600; margin-bottom: 4px; display: flex; align-items: center; }
+.markdown-body .markdown-alert-title svg { fill: currentColor; margin-right: 8px; }
+.markdown-body .markdown-alert-note { border-left-color: var(--note); }
+.markdown-body .markdown-alert-note .markdown-alert-title { color: var(--note); }
+.markdown-body .markdown-alert-tip { border-left-color: var(--tip); }
+.markdown-body .markdown-alert-tip .markdown-alert-title { color: var(--tip); }
+.markdown-body .markdown-alert-important { border-left-color: var(--important); }
+.markdown-body .markdown-alert-important .markdown-alert-title { color: var(--important); }
+.markdown-body .markdown-alert-warning { border-left-color: var(--warning); }
+.markdown-body .markdown-alert-warning .markdown-alert-title { color: var(--warning); }
+.markdown-body .markdown-alert-caution { border-left-color: var(--caution); }
+.markdown-body .markdown-alert-caution .markdown-alert-title { color: var(--caution); }
+
+/* ---------- 시작 화면 / 오류 ---------- */
+.welcome {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 70vh;
+  text-align: center;
+  color: var(--fg-muted);
+}
+.welcome h1 { border: 0; color: var(--fg); margin-bottom: 8px; }
+.welcome .drop {
+  margin-top: 24px;
+  padding: 40px 64px;
+  border: 2px dashed var(--border);
+  border-radius: 12px;
+}
+.welcome table { margin: 24px auto 0; font-size: 14px; }
+.welcome table, .welcome tr, .welcome td { border: 0 !important; background: transparent !important; }
+.welcome td { padding: 2px 10px; text-align: left; }
+.error-box { border-left: .25em solid var(--caution); padding: 8px 16px; }
+
+/* ---------- 인쇄 ---------- */
+@media print {
+  #toc, .copy-btn { display: none !important; }
+  body.toc-visible #content { margin-left: auto; }
+  .markdown-body { max-width: none; padding: 0; }
+  .markdown-body pre { white-space: pre-wrap; }
+  .markdown-body pre code { white-space: pre-wrap; }
+}
