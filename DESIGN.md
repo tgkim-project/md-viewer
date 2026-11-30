@@ -26,7 +26,7 @@ Markdown 파일을 열면 GitHub 와 비슷한 모양으로 보여 주고, 편�
 | Markdown 변환 | Markdig | CommonMark + GFM 확장, 빠름 |
 | 코드 강조 | highlight.js (임베디드 리소스) | 오프라인 동작 |
 | 테스트 | xUnit | 렌더러·인코딩·MIME 단위 테스트 |
-| 배포 | `dotnet publish` 자체 포함 단일 파일 (win-x64) | 설치 없이 exe 하나로 실행 |
+| 배포 | `dotnet publish` 자체 포함 단일 파일 (win-x64), GitHub Releases 첨부 | 설치 없이 exe 하나로 실행, 저장소에는 바이너리를 두지 않음 |
 
 ---
 
@@ -45,7 +45,7 @@ src/MdViewer/
   Assets/                index.html, app.css, app.js, highlight.js, 아이콘
 tests/MdViewer.Tests/    xUnit 테스트
 tools/make-icon.ps1      아이콘 생성
-release.ps1              exe 생성·커밋·GitHub Release
+release.ps1              테스트·exe 생성(publish/)·커밋·GitHub Release 첨부 (exe 는 커밋하지 않음)
 ```
 
 ---

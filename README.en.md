@@ -17,7 +17,7 @@ A Windows desktop viewer that renders Markdown (`.md`) files in GitHub style (WP
 ## Download
 
 Get `MdViewer.exe` from [**Releases**](https://github.com/tgkim-project/md-viewer/releases/latest) and run it.
-It is a self-contained single file for Windows x64 — no .NET installation needed. The `MdViewer.exe` in the repository root is the same file.
+It is a self-contained single file for Windows x64 — no .NET installation needed. The executable is distributed only through Releases, not committed to the repository.
 
 The app uses the [Microsoft Edge WebView2 Runtime](https://developer.microsoft.com/microsoft-edge/webview2/), which ships with Windows 11. If it is missing, the app points you to the download page on first launch.
 
@@ -71,18 +71,17 @@ dotnet run --project src/MdViewer -- samples/sample.en.md   # run
 dotnet test                                                 # test
 ```
 
-### Release (update the exe)
+### Release
 
 ```powershell
-.\release.ps1 -Message "commit message" -Version 1.1.0 -Push -GitHubRelease
+.\release.ps1 -Message "what changed" -Version 1.3.0 -Push -GitHubRelease
 ```
 
-Runs tests → bumps the version → builds the self-contained exe → replaces `MdViewer.exe` in the root → commits → pushes → creates a GitHub Release (`v1.1.0`).
+Runs tests → bumps the version → builds the self-contained exe (`publish\MdViewer.exe`) → commits → pushes → creates a GitHub Release (`v1.3.0`) with the exe attached.
 Omit `-Version` to keep the current version, and `-GitHubRelease` to leave Releases untouched.
 
-- To keep old binaries from piling up, it **removes earlier exe files from history and force-pushes**
-  (commit hashes change, so clones on other machines need to be re-cloned).
-- Releases also keep **only the latest one**; earlier releases and tags are deleted.
+- The exe is never committed (`publish/` is in `.gitignore`); Release assets are the only binaries.
+- Earlier releases are kept. Only when re-releasing the same version are that release and its tag replaced.
 - GitHub Releases need the [GitHub CLI](https://cli.github.com/) (`gh`); run `gh auth login` once.
 - The app icon can be regenerated with `tools/make-icon.ps1`.
 - UI text lives in `src/MdViewer/Localization/Strings.cs` in both Korean and English. Add new text to both with the same key (a test checks this).

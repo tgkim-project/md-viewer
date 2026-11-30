@@ -17,7 +17,7 @@ Markdown(`.md`) 문서를 GitHub 스타일로 보여 주는 Windows 데스크톱
 ## 다운로드
 
 [**Releases**](https://github.com/tgkim-project/md-viewer/releases/latest)에서 `MdViewer.exe` 를 내려받아 바로 실행하세요.
-.NET 설치가 필요 없는 자체 포함 단일 파일(Windows x64)입니다. 저장소 루트의 `MdViewer.exe` 도 같은 파일입니다.
+.NET 설치가 필요 없는 자체 포함 단일 파일(Windows x64)입니다. 실행 파일은 저장소에 넣지 않고 Releases 로만 배포합니다.
 
 화면 표시에 [Microsoft Edge WebView2 런타임](https://developer.microsoft.com/microsoft-edge/webview2/)을 씁니다. Windows 11 에는 기본으로 설치되어 있고, 없으면 처음 실행할 때 설치 페이지를 안내합니다.
 
@@ -71,18 +71,17 @@ dotnet run --project src/MdViewer -- samples/sample.md   # 실행
 dotnet test                                              # 테스트
 ```
 
-### 배포 (exe 갱신)
+### 배포 (Releases)
 
 ```powershell
-.\release.ps1 -Message "커밋 메시지" -Version 1.1.0 -Push -GitHubRelease
+.\release.ps1 -Message "변경 내용" -Version 1.3.0 -Push -GitHubRelease
 ```
 
-테스트 → 버전 변경 → 자체 포함 exe 생성 → 루트 `MdViewer.exe` 교체 → 커밋 → push → GitHub Release(`v1.1.0`) 생성 순서로 진행합니다.
+테스트 → 버전 변경 → 자체 포함 exe 생성(`publish\MdViewer.exe`) → 커밋 → push → GitHub Release(`v1.3.0`)에 exe 첨부 순서로 진행합니다.
 `-Version` 을 빼면 지금 버전 그대로, `-GitHubRelease` 를 빼면 Releases는 건드리지 않습니다.
 
-- 저장소에 예전 exe가 쌓이지 않도록 **이전 커밋들에서 예전 exe를 히스토리에서 지우고 강제 push**합니다
-  (커밋 해시가 바뀌므로 다른 PC의 저장소는 새로 받아야 합니다).
-- Releases도 **이전 릴리스와 태그를 지우고** 최신 하나만 남깁니다.
+- exe 는 저장소에 커밋하지 않습니다 (`publish/` 는 `.gitignore` 대상). 배포 파일은 Releases 첨부 파일뿐입니다.
+- 예전 버전의 릴리스는 그대로 남깁니다. 같은 버전을 다시 올릴 때만 그 릴리스와 태그를 지우고 새로 만듭니다.
 - GitHub Release에는 [GitHub CLI](https://cli.github.com/)(`gh`)가 필요하며, 처음 한 번 `gh auth login` 으로 로그인합니다.
 - 앱 아이콘은 `tools/make-icon.ps1` 로 다시 만들 수 있습니다.
 - 화면 문구는 `src/MdViewer/Localization/Strings.cs` 에 한국어·영어로 함께 있습니다. 새 문구는 양쪽에 같은 키로 넣으세요 (테스트가 확인).

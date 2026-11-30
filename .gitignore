@@ -1,6 +1,7 @@
 bin/
 obj/
 publish/
+/MdViewer.exe
 .vs/
 *.user
 *.suo
