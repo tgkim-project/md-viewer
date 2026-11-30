@@ -9,7 +9,7 @@
   const tocTitle = tocNav.querySelector('.toc-title');
 
   // 화면 문구. 호스트가 'lang' 메시지로 현재 언어 문구를 보낸다.
-  let S = { toc: 'Contents', noHeadings: 'No headings', copy: 'Copy', copied: 'Copied' };
+  let S = { toc: 'Contents', noHeadings: 'No headings', copy: 'Copy', copied: 'Copied', tocResize: '' };
 
   function post(msg) {
     if (host) host.postMessage(msg);
@@ -118,10 +118,65 @@
     scrollTimer = setTimeout(function () { scrollTimer = 0; updateActiveToc(); }, 60);
   }, { passive: true });
 
-  function setToc(visible) {
-    document.body.classList.toggle('toc-visible', !!visible);
+  function setToc(msg) {
+    document.body.classList.toggle('toc-visible', !!msg.visible);
+    if (msg.width) setTocWidth(msg.width, true);
     updateActiveToc();
   }
+
+  // ---------- 목차 너비 조절 ----------
+  // 오른쪽 끝 손잡이를 끌거나 키보드 ←/→ 로 바꾸고, 두 번 클릭하면 기본 너비로 되돌린다.
+  // 바뀐 너비는 호스트로 보내 설정에 저장한다.
+  const DEFAULT_TOC_WIDTH = 260;
+  const MIN_TOC_WIDTH = 160;
+  const resizer = document.getElementById('toc-resizer');
+  let tocWidth = DEFAULT_TOC_WIDTH;
+
+  function clampTocWidth(w) {
+    const max = Math.max(MIN_TOC_WIDTH, Math.floor(window.innerWidth * 0.7));
+    return Math.round(Math.min(Math.max(w, MIN_TOC_WIDTH), max));
+  }
+
+  // 끌 때는 창 너비에 맞춰 제한하고, 저장된 값을 복원할 때는 그대로 둔다 (CSS 의 clamp 가 창에 맞춘다).
+  function setTocWidth(w, restore) {
+    tocWidth = restore ? Math.max(MIN_TOC_WIDTH, Math.round(w)) : clampTocWidth(w);
+    document.documentElement.style.setProperty('--toc-width', tocWidth + 'px');
+    resizer.setAttribute('aria-valuenow', String(tocWidth));
+  }
+
+  function saveTocWidth() { post({ type: 'tocWidth', width: tocWidth }); }
+
+  resizer.addEventListener('pointerdown', function (e) {
+    if (e.button !== 0) return;
+    e.preventDefault();
+    resizer.setPointerCapture(e.pointerId);
+    document.body.classList.add('toc-resizing');
+  });
+  resizer.addEventListener('pointermove', function (e) {
+    if (!resizer.hasPointerCapture(e.pointerId)) return;
+    setTocWidth(e.clientX);
+  });
+  function endResize(e) {
+    if (!resizer.hasPointerCapture(e.pointerId)) return;
+    resizer.releasePointerCapture(e.pointerId);
+    document.body.classList.remove('toc-resizing');
+    saveTocWidth();
+  }
+  resizer.addEventListener('pointerup', endResize);
+  resizer.addEventListener('pointercancel', endResize);
+  resizer.addEventListener('dblclick', function () {
+    setTocWidth(DEFAULT_TOC_WIDTH);
+    saveTocWidth();
+  });
+  resizer.addEventListener('keydown', function (e) {
+    const step = e.shiftKey ? 50 : 20;
+    if (e.key === 'ArrowLeft') setTocWidth(tocWidth - step);
+    else if (e.key === 'ArrowRight') setTocWidth(tocWidth + step);
+    else if (e.key === 'Home') setTocWidth(DEFAULT_TOC_WIDTH);
+    else return;
+    e.preventDefault();
+    saveTocWidth();
+  });
 
   // ---------- 언어 ----------
   function setLanguage(msg) {
@@ -129,6 +184,8 @@
     tocNav.lang = msg.lang || 'en'; // 본문(문서) 언어는 그대로 두고 UI 부분만 바꾼다
     tocTitle.textContent = S.toc;
     tocNav.setAttribute('aria-label', S.toc);
+    resizer.title = S.tocResize;
+    resizer.setAttribute('aria-label', S.tocResize);
     content.querySelectorAll('.copy-btn').forEach(function (b) { b.textContent = S.copy; });
     const empty = tocList.querySelector('li.empty');
     if (empty) empty.textContent = S.noHeadings;
@@ -166,7 +223,7 @@
       if (!msg || !msg.type) return;
       switch (msg.type) {
         case 'render': render(msg); break;
-        case 'toc': setToc(msg.visible); break;
+        case 'toc': setToc(msg); break;
         case 'lang': setLanguage(msg); break;
       }
     });

@@ -211,6 +211,15 @@ public partial class MainWindow : Window
                     HandleLink(h);
                 break;
 
+            case "tocWidth":
+                // 목차 너비를 끌어서 바꾼 뒤 손을 뗐을 때 한 번 온다.
+                if (root.TryGetProperty("width", out var w) && w.TryGetDouble(out double width))
+                {
+                    _settings.TocWidth = Math.Clamp(width, 160, 2000);
+                    _settings.Save();
+                }
+                break;
+
             case "copy":
                 if (root.TryGetProperty("text", out var text) && text.GetString() is string tx)
                     Clipboard.SetText(tx);
@@ -240,7 +249,7 @@ public partial class MainWindow : Window
         Web.CoreWebView2.PostWebMessageAsJson(JsonSerializer.Serialize(message));
     }
 
-    private void PostToc() => Post(new { type = "toc", visible = _settings.TocVisible });
+    private void PostToc() => Post(new { type = "toc", visible = _settings.TocVisible, width = _settings.TocWidth });
 
     /// <summary>웹 페이지에서 쓰는 문구(목차 제목, 복사 버튼 등)를 현재 언어로 보낸다.</summary>
     private void PostLanguage() => Post(new
@@ -253,6 +262,7 @@ public partial class MainWindow : Window
             noHeadings = Loc.T("Web_NoHeadings"),
             copy = Loc.T("Web_Copy"),
             copied = Loc.T("Web_Copied"),
+            tocResize = Loc.T("Web_TocResize"),
         },
     });
 

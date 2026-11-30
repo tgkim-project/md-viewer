@@ -16,6 +16,8 @@
   --warning: #9a6700;
   --caution: #d1242f;
   --toc-width: 260px;
+  /* 사용자가 정한 너비. 창이 좁아져도 본문이 남도록 창 너비의 70% 를 넘지 않게 한다. */
+  --toc-w: clamp(160px, var(--toc-width), 70vw);
 }
 
 @media (prefers-color-scheme: dark) {
@@ -60,7 +62,7 @@ body {
   top: 0;
   left: 0;
   bottom: 0;
-  width: var(--toc-width);
+  width: var(--toc-w);
   overflow-y: auto;
   padding: 20px 12px 20px 16px;
   border-right: 1px solid var(--border);
@@ -69,7 +71,37 @@ body {
   display: none;
 }
 body.toc-visible #toc { display: block; }
-body.toc-visible #content { margin-left: calc(var(--toc-width) + max(0px, (100vw - var(--toc-width) - 980px) / 2)); }
+body.toc-visible #content { margin-left: calc(var(--toc-w) + max(0px, (100vw - var(--toc-w) - 980px) / 2)); }
+
+/* 목차 오른쪽 끝의 너비 조절 손잡이 */
+#toc-resizer {
+  position: fixed;
+  top: 0;
+  bottom: 0;
+  left: calc(var(--toc-w) - 3px);
+  width: 7px;
+  cursor: col-resize;
+  z-index: 10;
+  display: none;
+  touch-action: none;
+}
+body.toc-visible #toc-resizer { display: block; }
+#toc-resizer::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 2px;
+  width: 3px;
+  background: transparent;
+  transition: background-color .15s;
+}
+#toc-resizer:hover::after,
+#toc-resizer:focus-visible::after,
+body.toc-resizing #toc-resizer::after { background: var(--toc-active); }
+#toc-resizer:focus { outline: none; }
+body.toc-resizing { cursor: col-resize; user-select: none; }
+body.toc-resizing #content { pointer-events: none; }
 
 .toc-title {
   font-weight: 600;
@@ -284,7 +316,7 @@ body.toc-visible #content { margin-left: calc(var(--toc-width) + max(0px, (100vw
 
 /* ---------- 인쇄 ---------- */
 @media print {
-  #toc, .copy-btn { display: none !important; }
+  #toc, #toc-resizer, .copy-btn { display: none !important; }
   body.toc-visible #content { margin-left: auto; }
   .markdown-body { max-width: none; padding: 0; }
   .markdown-body pre { white-space: pre-wrap; }

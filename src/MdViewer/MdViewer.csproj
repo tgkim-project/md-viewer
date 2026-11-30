@@ -9,7 +9,7 @@
     <AssemblyName>MdViewer</AssemblyName>
     <RootNamespace>MdViewer</RootNamespace>
     <Product>MD Viewer</Product>
-    <Version>1.2.1</Version>
+    <Version>1.3.0</Version>
     <ApplicationIcon>Assets\app.ico</ApplicationIcon>
     <SatelliteResourceLanguages>ko;en</SatelliteResourceLanguages>
     <AllowedReferenceRelatedFileExtensions>.pdb</AllowedReferenceRelatedFileExtensions>

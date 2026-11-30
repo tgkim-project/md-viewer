@@ -31,7 +31,7 @@ The app uses the [Microsoft Edge WebView2 Runtime](https://developer.microsoft.c
 
 - **GitHub-style rendering**: tables, task lists, footnotes, definition lists, emoji, highlights and alert blocks such as `> [!NOTE]`
 - **Syntax highlighting**: code blocks highlighted with a bundled highlight.js (works offline), plus a copy button
-- **Table of contents**: sidebar built from headings that tracks where you are (`Ctrl+B` to toggle)
+- **Table of contents**: sidebar built from headings that tracks where you are (`Ctrl+B` to toggle). Drag its right edge to resize; double-click to reset
 - **Live reload**: saving the file in your editor updates the view instantly and keeps the scroll position
 - **Links**: links to other `.md` files (including `other.md#heading`) open in the viewer with back/forward navigation. Non-ASCII heading anchors follow GitHub's rules. Web links open in your default browser
 - **Images**: relative paths, `../` parent folders and remote images

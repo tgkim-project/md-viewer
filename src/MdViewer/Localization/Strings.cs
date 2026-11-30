@@ -120,6 +120,7 @@ public static class Strings
         ["Web_NoHeadings"] = "No headings",
         ["Web_Copy"] = "Copy",
         ["Web_Copied"] = "Copied",
+        ["Web_TocResize"] = "Drag to resize the table of contents. Double-click to reset.",
     };
 
     public static readonly IReadOnlyDictionary<string, string> Ko = new Dictionary<string, string>
@@ -234,5 +235,6 @@ public static class Strings
         ["Web_NoHeadings"] = "제목이 없습니다",
         ["Web_Copy"] = "복사",
         ["Web_Copied"] = "복사됨",
+        ["Web_TocResize"] = "끌어서 목차 너비를 조절합니다. 두 번 클릭하면 기본 너비로 돌아갑니다.",
     };
 }
