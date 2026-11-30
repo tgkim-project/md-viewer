@@ -1,6 +1,7 @@
 ﻿<Window x:Class="MdViewer.MainWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:local="clr-namespace:MdViewer"
         xmlns:l="clr-namespace:MdViewer.Localization"
         xmlns:wv2="clr-namespace:Microsoft.Web.WebView2.Wpf;assembly=Microsoft.Web.WebView2.Wpf"
         Title="MD Viewer" Width="1100" Height="800" MinWidth="480" MinHeight="320"
@@ -16,6 +17,7 @@
         <KeyBinding Key="B" Modifiers="Ctrl" Command="{x:Static NavigationCommands.GoToPage}" />
         <KeyBinding Key="P" Modifiers="Ctrl" Command="{x:Static ApplicationCommands.Print}" />
         <KeyBinding Key="W" Modifiers="Ctrl" Command="{x:Static ApplicationCommands.Close}" />
+        <KeyBinding Key="OemComma" Modifiers="Ctrl" Command="{x:Static local:MainWindow.SettingsCommand}" />
     </Window.InputBindings>
 
     <Window.CommandBindings>
@@ -26,6 +28,7 @@
         <CommandBinding Command="{x:Static NavigationCommands.GoToPage}" Executed="ToggleToc_Executed" />
         <CommandBinding Command="{x:Static ApplicationCommands.Print}" Executed="Print_Executed" />
         <CommandBinding Command="{x:Static ApplicationCommands.Close}" Executed="Close_Executed" />
+        <CommandBinding Command="{x:Static local:MainWindow.SettingsCommand}" Executed="Settings_Executed" />
     </Window.CommandBindings>
 
     <DockPanel>
@@ -69,6 +72,8 @@
             <MenuItem Header="{l:Tr Menu_Tools}">
                 <MenuItem x:Name="AssocMenuItem" Header="{l:Tr Menu_Associate}" Click="Associate_Click" />
                 <MenuItem Header="{l:Tr Menu_Unassociate}" Click="Unassociate_Click" />
+                <Separator />
+                <MenuItem Header="{l:Tr Menu_Settings}" InputGestureText="Ctrl+," Command="{x:Static local:MainWindow.SettingsCommand}" />
             </MenuItem>
             <MenuItem Header="{l:Tr Menu_Help}">
                 <MenuItem Header="{l:Tr Menu_About}" Click="About_Click" />

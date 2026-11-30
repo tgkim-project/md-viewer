@@ -44,7 +44,9 @@ The app uses the [Microsoft Edge WebView2 Runtime](https://developer.microsoft.c
 
 ## Settings
 
-The View menu toggles the table of contents and switches theme, language and zoom. Changes apply immediately and are saved, together with the window size and recent files, to `%APPDATA%\MdViewer\settings.json`.
+Open **Tools → Settings** (`Ctrl+,`) to change the language, theme, table of contents, live reload and "Open with" registration (language, theme, table of contents and zoom are also in the View menu). Changes apply immediately and are saved — together with the window size and recent files — to `%APPDATA%\MdViewer\settings.json`, then restored on the next start.
+
+<img src="docs/images/settings-en.png" width="480" alt="Settings window" />
 
 ## Keyboard shortcuts
 
@@ -57,6 +59,7 @@ The View menu toggles the table of contents and switches theme, language and zoo
 | `Ctrl+P` | Print / save as PDF |
 | `Alt+←` / `Alt+→` | Previous / next document |
 | `Ctrl+wheel`, `Ctrl++` / `Ctrl+-` / `Ctrl+0` | Zoom in / out / reset |
+| `Ctrl+,` | Settings |
 | `Ctrl+W` | Exit |
 
 ## Development

@@ -36,6 +36,7 @@ Markdown 파일을 열면 GitHub 와 비슷한 모양으로 보여 주고, 편�
 src/MdViewer/
   App.xaml(.cs)          시작 처리 (명령줄 인수)
   MainWindow.xaml(.cs)   메뉴, WebView2 호스트, 파일 열기·감시·링크 처리, 기록(뒤로/앞으로)
+  SettingsWindow.xaml(.cs) 설정 창 (언어, 테마, 목차, 자동 새로 고침, 연결 프로그램). 바꾸는 즉시 적용·저장
   MarkdownRenderer.cs    Markdig 파이프라인, 인코딩 감지
   AppSettings.cs         %APPDATA%\MdViewer\settings.json
   FileAssociation.cs     HKCU '연결 프로그램' 등록/해제
@@ -110,5 +111,6 @@ release.ps1              exe 생성·커밋·GitHub Release
 
 ## 9. 자동 새로 고침
 
+- 설정의 '자동 새로 고침'을 끄면 변경 이벤트를 무시한다 (`F5` 로 직접 새로 고침).
 - `FileSystemWatcher` 로 문서 파일 하나를 감시한다 (`Changed`, `Created`, 이름 바꾸기로 저장하는 편집기를 위한 `Renamed`).
 - 저장 중 여러 이벤트가 오므로 250ms 디바운스 후 다시 읽는다. 파일은 `FileShare.ReadWrite | Delete` 로 열어 편집기와 충돌하지 않게 한다.

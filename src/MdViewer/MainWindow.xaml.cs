@@ -18,6 +18,9 @@ public partial class MainWindow : Window
 {
     private const string AppHost = "app.mdviewer";
     private const string AppOrigin = "https://" + AppHost + "/";
+    /// <summary>설정 창 열기 (Ctrl+,).</summary>
+    public static readonly RoutedUICommand SettingsCommand = new("Settings", nameof(SettingsCommand), typeof(MainWindow));
+
     private static readonly string[] MarkdownExtensions = { ".md", ".markdown", ".mdown", ".mkd", ".mkdn", ".mdwn", ".txt" };
 
     private readonly AppSettings _settings = AppSettings.Load();
@@ -489,6 +492,7 @@ public partial class MainWindow : Window
 
     private void ScheduleReload()
     {
+        if (!_settings.AutoReload) return;
         _reloadTimer.Stop();
         _reloadTimer.Start();
     }
@@ -527,17 +531,65 @@ public partial class MainWindow : Window
         OpenFile(_forward.Pop(), addHistory: false);
     }
 
-    private void ToggleToc_Executed(object sender, ExecutedRoutedEventArgs e)
+    private void ToggleToc_Executed(object sender, ExecutedRoutedEventArgs e) => SetTocVisible(!_settings.TocVisible);
+
+    private void TocMenuItem_Click(object sender, RoutedEventArgs e) => SetTocVisible(TocMenuItem.IsChecked);
+
+    private void Settings_Executed(object sender, ExecutedRoutedEventArgs e) => new SettingsWindow(this).ShowDialog();
+
+    // ===================================================================
+    // 설정 변경 (메뉴와 설정 창이 함께 쓴다. 바꾸는 즉시 적용하고 저장한다)
+    // ===================================================================
+
+    internal AppSettings Settings => _settings;
+
+    internal void SetTocVisible(bool visible)
     {
-        TocMenuItem.IsChecked = !TocMenuItem.IsChecked;
-        TocMenuItem_Click(sender, e);
+        _settings.TocVisible = visible;
+        _settings.Save();
+        TocMenuItem.IsChecked = visible;
+        PostToc();
     }
 
-    private void TocMenuItem_Click(object sender, RoutedEventArgs e)
+    internal void SetTheme(AppTheme theme)
     {
-        _settings.TocVisible = TocMenuItem.IsChecked;
+        _settings.Theme = theme;
         _settings.Save();
-        PostToc();
+        UpdateThemeMenu();
+        ApplyTheme();
+    }
+
+    internal void SetLanguage(AppLanguage language)
+    {
+        _settings.Language = language;
+        _settings.Save();
+        UpdateLanguageMenu();
+        Loc.Instance.SetLanguage(language);
+    }
+
+    internal void SetAutoReload(bool enabled)
+    {
+        _settings.AutoReload = enabled;
+        _settings.Save();
+        if (!enabled) _reloadTimer.Stop();
+    }
+
+    /// <summary>'연결 프로그램' 등록/해제. 결과를 owner 창 위에 알리고 성공 여부를 돌려준다.</summary>
+    internal bool SetFileAssociation(bool register, Window owner)
+    {
+        try
+        {
+            if (register) FileAssociation.Register(); else FileAssociation.Unregister();
+            MessageBox.Show(owner, Loc.T(register ? "Assoc_Done" : "Unassoc_Done"), "MD Viewer",
+                MessageBoxButton.OK, MessageBoxImage.Information);
+            return true;
+        }
+        catch (Exception ex)
+        {
+            MessageBox.Show(owner, Loc.F(register ? "Assoc_Failed" : "Unassoc_Failed", ex.Message), "MD Viewer",
+                MessageBoxButton.OK, MessageBoxImage.Error);
+            return false;
+        }
     }
 
     private void Print_Executed(object sender, ExecutedRoutedEventArgs e)
@@ -593,13 +645,8 @@ public partial class MainWindow : Window
 
     private void Theme_Click(object sender, RoutedEventArgs e)
     {
-        if (sender is MenuItem { Tag: string tag } && Enum.TryParse(tag, out AppTheme mode))
-        {
-            _settings.Theme = mode;
-            _settings.Save();
-        }
-        UpdateThemeMenu();
-        ApplyTheme();
+        if (sender is MenuItem { Tag: string tag } && Enum.TryParse(tag, out AppTheme mode)) SetTheme(mode);
+        else UpdateThemeMenu();
     }
 
     private void UpdateThemeMenu()
@@ -611,13 +658,8 @@ public partial class MainWindow : Window
 
     private void Language_Click(object sender, RoutedEventArgs e)
     {
-        if (sender is MenuItem { Tag: string tag } && Enum.TryParse(tag, out AppLanguage lang))
-        {
-            _settings.Language = lang;
-            _settings.Save();
-            Loc.Instance.SetLanguage(lang);
-        }
-        UpdateLanguageMenu();
+        if (sender is MenuItem { Tag: string tag } && Enum.TryParse(tag, out AppLanguage lang)) SetLanguage(lang);
+        else UpdateLanguageMenu();
     }
 
     private void UpdateLanguageMenu()
@@ -687,31 +729,9 @@ public partial class MainWindow : Window
         }
     }
 
-    private void Associate_Click(object sender, RoutedEventArgs e)
-    {
-        try
-        {
-            FileAssociation.Register();
-            MessageBox.Show(this, Loc.T("Assoc_Done"), "MD Viewer", MessageBoxButton.OK, MessageBoxImage.Information);
-        }
-        catch (Exception ex)
-        {
-            MessageBox.Show(this, Loc.F("Assoc_Failed", ex.Message), "MD Viewer", MessageBoxButton.OK, MessageBoxImage.Error);
-        }
-    }
+    private void Associate_Click(object sender, RoutedEventArgs e) => SetFileAssociation(true, this);
 
-    private void Unassociate_Click(object sender, RoutedEventArgs e)
-    {
-        try
-        {
-            FileAssociation.Unregister();
-            MessageBox.Show(this, Loc.T("Unassoc_Done"), "MD Viewer", MessageBoxButton.OK, MessageBoxImage.Information);
-        }
-        catch (Exception ex)
-        {
-            MessageBox.Show(this, Loc.F("Unassoc_Failed", ex.Message), "MD Viewer", MessageBoxButton.OK, MessageBoxImage.Error);
-        }
-    }
+    private void Unassociate_Click(object sender, RoutedEventArgs e) => SetFileAssociation(false, this);
 
     private void About_Click(object sender, RoutedEventArgs e)
     {

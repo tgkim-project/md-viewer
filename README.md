@@ -44,7 +44,9 @@ Markdown(`.md`) 문서를 GitHub 스타일로 보여 주는 Windows 데스크톱
 
 ## 설정
 
-[보기] 메뉴에서 목차 표시, 테마, 언어, 확대 비율을 바꿀 수 있습니다. 바꾸는 즉시 적용되고, 창 크기·최근 파일과 함께 `%APPDATA%\MdViewer\settings.json` 에 저장되어 다음 실행 때 복원됩니다.
+[도구] → **설정** (`Ctrl+,`)에서 언어, 테마, 목차 표시, 자동 새로 고침, '연결 프로그램' 등록을 바꿀 수 있습니다 (언어·테마·목차·확대는 [보기] 메뉴에서도 가능). 바꾸는 즉시 적용되고, 창 크기·최근 파일과 함께 `%APPDATA%\MdViewer\settings.json` 에 저장되어 다음 실행 때 복원됩니다.
+
+<img src="docs/images/settings-ko.png" width="480" alt="설정 창" />
 
 ## 단축키
 
@@ -57,6 +59,7 @@ Markdown(`.md`) 문서를 GitHub 스타일로 보여 주는 Windows 데스크톱
 | `Ctrl+P` | 인쇄 / PDF로 저장 |
 | `Alt+←` / `Alt+→` | 이전 / 다음 문서 |
 | `Ctrl+휠`, `Ctrl++` / `Ctrl+-` / `Ctrl+0` | 확대 / 축소 / 원래 크기 |
+| `Ctrl+,` | 설정 |
 | `Ctrl+W` | 종료 |
 
 ## 개발
