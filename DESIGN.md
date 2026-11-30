@@ -20,7 +20,7 @@ Markdown 파일을 열면 GitHub 와 비슷한 모양으로 보여 주고, 편�
 
 | 항목 | 선택 | 이유 |
 |---|---|---|
-| 언어/런타임 | C# / .NET 9 | Windows 네이티브, 단일 exe 배포 |
+| 언어/런타임 | C# / .NET 10 (LTS) | Windows 네이티브, 단일 exe 배포, 2028년 11월까지 지원 |
 | UI 셸 | WPF | 메뉴·상태 표시줄·대화상자 |
 | 본문 표시 | WebView2 (Edge) | HTML/CSS 렌더링 품질, 찾기·인쇄·확대 기본 제공 |
 | Markdown 변환 | Markdig | CommonMark + GFM 확장, 빠름 |
