@@ -20,6 +20,7 @@
     const keepScroll = !!msg.keepScroll;
     const scrollY = window.scrollY;
 
+    document.title = msg.title || 'MD Viewer';
     baseEl.href = msg.baseHref || 'https://app.mdviewer/';
     content.innerHTML = msg.html || '';
 

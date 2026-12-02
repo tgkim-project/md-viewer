@@ -325,7 +325,9 @@ public partial class MainWindow : Window
             html = $"<div class=\"error-box\"><h2>{Escape(Loc.T("Err_ReadFile"))}</h2><p>{Escape(path)}</p><pre>{Escape(ex.Message)}</pre></div>";
         }
 
-        Post(new { type = "render", html, baseHref = BaseHrefFor(path), anchor, keepScroll });
+        // 문서 제목은 인쇄 머리글과 "PDF로 저장"의 기본 파일 이름이 된다 (확장자를 빼야 sample.md.pdf 가 되지 않는다).
+        string title = Path.GetFileNameWithoutExtension(path);
+        Post(new { type = "render", html, title, baseHref = BaseHrefFor(path), anchor, keepScroll });
 
         Title = $"{Path.GetFileName(path)} - MD Viewer";
         StatusPath.Text = path;
@@ -365,7 +367,7 @@ public partial class MainWindow : Window
               </table>
             </div>
             """;
-        Post(new { type = "render", html, baseHref = AppOrigin, anchor = (string?)null, keepScroll = false });
+        Post(new { type = "render", html, title = "MD Viewer", baseHref = AppOrigin, anchor = (string?)null, keepScroll = false });
         Title = "MD Viewer";
     }
 

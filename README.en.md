@@ -36,7 +36,7 @@ The app uses the [Microsoft Edge WebView2 Runtime](https://developer.microsoft.c
 - **Links**: links to other `.md` files (including `other.md#heading`) open in the viewer with back/forward navigation. Non-ASCII heading anchors follow GitHub's rules. Web links open in your default browser
 - **Images**: relative paths, `../` parent folders and remote images
 - **Files**: open, recent files, drag and drop, or pass a path on the command line (`MdViewer.exe file.md`). UTF-8 / UTF-16 / CP949 (EUC-KR) are detected automatically
-- **View**: find, zoom, print and save as PDF
+- **View**: find, zoom, print and save as PDF (file name in the header, page numbers in the footer)
 - **Themes**: system / light / dark
 - **Language**: 한국어 / English (switches instantly, no restart)
 - **"Open with" registration**: register for `.md` files from the Tools menu (no admin rights needed)
